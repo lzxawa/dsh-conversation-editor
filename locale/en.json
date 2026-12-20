@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Conversation editor",
+    "description": "Edit user messages and assistant replies (including multi-block reasoning) in place without touching any other message, and rewind a conversation to any earlier user message in the same window — the withdrawn text and images refill the composer. The built-in rewind engine ships with the plugin; the rewind engine (auto / builtin / dsh-rewind) is configurable on the plugin page, and the plugin coexists with dsh-rewind and dsh-message-amend. Normal sessions only; rewind boundaries must be human user messages still visible to the model. The session log stays append-only: edits and rewinds are standard surface-replacement events, and the original records always remain in the log. File attachments are not refilled; workspace file restore is a planned capability.",
+    "detail": "docs/DETAIL.md"
+  }
+}
