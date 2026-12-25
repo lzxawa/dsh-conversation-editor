@@ -1,7 +1,7 @@
 {
   "name": "dsh-conversation-editor",
   "version": "0.1.0",
-  "description": "Edit messages and reasoning in place; rewind conversations in-window with text and image refill; configurable rewind engine",
+  "description": "DeepSeek Harness plugin: edit messages and reasoning in place; rewind conversations in-window with text and image refill; configurable rewind engine",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -18,6 +18,7 @@
   "keywords": [
     "deepseek-harness",
     "dsh",
+    "dsh-plugin",
     "cordis",
     "plugin",
     "edit",
