@@ -11,13 +11,21 @@ DeepSeek Harness 插件「对话编辑」：**就地编辑消息与思考内容*
 
 ## 安装
 
-**命令行**：
+**命令行（npm 源）**：
 
 ```sh
 dsh plugin --profile <name> add dsh-conversation-editor
 ```
 
 **图形界面**：**插件**页 → **添加插件** → 填入 `dsh-conversation-editor` → 安装。
+
+**GitHub 源码安装**（不经过 npm 的备用方式）：
+
+```sh
+dsh plugin --profile <name> add github:lzxawa/dsh-conversation-editor
+```
+
+**纯 npm**：`npm install dsh-conversation-editor`。
 
 ## 使用
 

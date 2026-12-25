@@ -1,2 +1,5 @@
 # Research and offline test harnesses (not part of the published package).
 .plan-research/
+
+# Local design notes (kept out of the repository).
+PLAN.md
