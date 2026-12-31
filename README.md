@@ -33,6 +33,8 @@ dsh plugin --profile <name> add github:lzxawa/dsh-conversation-editor
 
 **纯 npm**：`npm install dsh-conversation-editor`。
 
+> 需要 DSH `0.4.0-rc.1` 及以上（`engines.dsh: >=0.4.0-rc.1 <0.5.0-0`）。
+
 ## 使用
 
 ### 编辑
@@ -77,6 +79,7 @@ dsh plugin --profile <name> add github:lzxawa/dsh-conversation-editor
 ## 原理与边界
 
 - 会话日志 append-only，从不删改：编辑与回退都是向日志追加**规范的表面替换事件**（与官方 `/compact` 同机制），原始记录始终保留在日志中（轨迹面板 / 会话导出可见）。
+- 回退标记是一条 **content 为空的 user/message**（surface replace）：不再写入 `(empty message)` 占位文本，因此不会作为空用户消息进入模型上下文（多次回退也不会累积）。旧版本写下的 `(empty message)` 标记仍留在旧日志里，界面照旧隐藏。
 - 回退边界必须是**模型仍可见的人类用户消息**（`source.kind === 'user'`）。
 - 编辑回复时，会按「思考内容 + 回复内容」重建该回复的 reasoning / text 块（其他块保留）。
 - 文件还原（规划中，v1 未启用）：未来将基于插件开启期间记录的检查点，只追踪 DSH 文件工具触碰过的文件，仅改写真实不一致的文件。

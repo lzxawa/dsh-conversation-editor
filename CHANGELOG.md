@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 — 2026-12-31
+
+修复：回退标记不再向模型上下文注入 `(empty message)` 用户消息。
+
+- 内置回退引擎的 rewind marker 改用真正的空 content（`content: []`），不再写 `"(empty message)"` 占位文本；DSH 0.4 允许空 content 的 user/message，provider 序列化时会丢弃空 user 消息 → 标记不再作为 user 消息进入模型上下文（对齐 dsh-rewind #140 / #141 的修复）。
+- 旧日志里的 `(empty message)` 标记保持原样（append-only，界面隐藏逻辑照旧）；只影响新的回退。
+- README 补充说明 marker 为「空 content 的 user/message」。
+- 支持范围随 DSH 0.4 线更新：`engines.dsh` 从 `^0.3.0-rc.4` 调整为 `>=0.4.0-rc.1 <0.5.0-0`，`peerDependencies` 的 `@deepseek-ai/dsh-llm` / `@deepseek-ai/dsh-session` 同步改为 0.4 线（空 content 标记依赖 0.4 的行为）。
+
 ## 0.1.1 — 2026-12-25
 
 文档与元数据更新（无代码改动）。

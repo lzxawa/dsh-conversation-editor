@@ -802,8 +802,8 @@ window.__ModuleLoader__.load({
         kind: 'dshce-rewind-marker',
         target: 'chat',
         match: {
-          // Rewind markers travel as non-empty user/message replacement
-          // events (the same shape dsh-rewind uses; v4 format forbids
+          // Rewind markers travel as user/message replacement events with
+          // empty content (the same shape dsh-rewind uses; v4 format forbids
           // developer/message markers outside an open turn/step). The built-in
           // user Definition renders only append-origin events, so no claim is
           // needed to keep the marker row hidden.

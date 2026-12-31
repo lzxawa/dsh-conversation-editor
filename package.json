@@ -1,6 +1,6 @@
 {
   "name": "dsh-conversation-editor",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DeepSeek Harness plugin: edit messages and reasoning in place; rewind conversations in-window with text and image refill; configurable rewind engine",
   "license": "MIT",
   "repository": {
@@ -13,7 +13,7 @@
   },
   "type": "module",
   "engines": {
-    "dsh": "^0.3.0-rc.4"
+    "dsh": ">=0.4.0-rc.1 <0.5.0-0"
   },
   "keywords": [
     "deepseek-harness",
@@ -57,8 +57,8 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.2.0",
-    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.1 <0.4.0-0",
-    "@deepseek-ai/dsh-session": ">=0.3.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-llm": ">=0.4.0-rc.1 <0.5.0-0",
+    "@deepseek-ai/dsh-session": ">=0.4.0-rc.1 <0.5.0-0",
     "@deepseek-ai/schemastery": "^3.20.0"
   },
   "peerDependenciesMeta": {

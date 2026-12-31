@@ -23,16 +23,15 @@ export const inject = ['settings']
 
 // ---------------------------------------------------------------------------
 // Marker identity. A producer owns its source `kind` (MessageSourceMap is
-// merge-extensible). Content MUST be non-empty: strict OpenAI-compatible
-// gateways reject empty user messages (dsh-rewind issue #21, same lesson).
+// merge-extensible). The rewind marker is a user/message with truly empty
+// content (`[]`): DSH 0.4 accepts empty user messages and the provider
+// serializers drop them before the request, so the marker never reaches the
+// model as an "(empty message)" user turn (dsh-rewind #140 / #141 switched to
+// the same shape). A non-empty placeholder would leak into the model context
+// on every rewind and accumulate across consecutive rewinds.
 // ---------------------------------------------------------------------------
 const SOURCE_KIND = 'dsh-conversation-editor'
 const markerSource = () => Object.freeze({ kind: SOURCE_KIND, dshce: { op: 'rewind' } })
-// v4 session format rejects empty user messages and rejects developer/message
-// markers outside an open turn/step (both break persistence and restore), so
-// the rewind marker is a non-empty user/message — the same shape the proven
-// dsh-rewind marker uses.
-const REWIND_MARKER_TEXT = '(empty message)'
 /** Edit metadata nested in the source. Edited USER messages keep
  *  source.kind 'user' so human-message consumers (dsh-rewind boundaries,
  *  candidate lists, inbox presentation) keep recognizing them. */
@@ -447,7 +446,7 @@ export class ConversationEditorEngine {
           session.append('user/message', {
             role: 'user',
             id: `dshce-rewind-${Date.now()}`,
-            content: [{ type: 'text', text: REWIND_MARKER_TEXT }],
+            content: [],
             source: markerSource(),
           }, {
             surfaceOp: { op: 'replace', startSeq: plan.surfaceStart, endSeq: plan.surfaceEnd },
@@ -710,7 +709,7 @@ export class ConversationEditorEngine {
               data: {
                 role: 'user',
                 id: message.id,
-                content: [{ type: 'text', text: REWIND_MARKER_TEXT }],
+                content: [],
                 source: { kind: SOURCE_KIND, dshce: { op: 'rewind' } },
               },
             }
