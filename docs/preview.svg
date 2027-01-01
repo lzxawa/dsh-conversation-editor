@@ -1,27 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
-  <rect width="640" height="300" rx="16" fill="#f6f8fb"/>
-  <rect x="26" y="26" width="588" height="248" rx="12" fill="#ffffff" stroke="#d8dee8"/>
-  <rect x="54" y="60" width="246" height="74" rx="12" fill="#eaf2fc" stroke="#c9ddf5"/>
-  <rect x="70" y="78" width="160" height="8" rx="4" fill="#9fb8d8"/>
-  <rect x="70" y="94" width="126" height="8" rx="4" fill="#c2d4ea"/>
-  <rect x="70" y="110" width="142" height="8" rx="4" fill="#c2d4ea"/>
-  <g transform="translate(312 62)">
-    <rect x="0" y="0" width="58" height="58" rx="12" fill="#247bbf"/>
-    <g stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
-      <line x1="17" y1="41" x2="35" y2="23"/>
-      <path d="M35 23 L42.5 15.5 L40 21 L42.5 23 Z" fill="#ffffff" stroke="none"/>
-      <path d="M12.5 15.5 A 15 15 0 1 1 16 43" stroke-width="4"/>
-      <path d="M12.5 15.5 L9 11.5 L11 18 Z" fill="#ffffff" stroke="none"/>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="dshce-preview-avatar" x1="62" y1="128" x2="62" y2="164" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5E8BFF"/>
+      <stop offset="1" stop-color="#2F4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="300" rx="18" fill="#F2F6FF"/>
+  <rect x="28" y="24" width="584" height="252" rx="18" fill="#FFFFFF" stroke="#D9E3F5" stroke-width="1.5"/>
+
+  <!-- 用户消息 -->
+  <rect x="426" y="42" width="158" height="44" rx="16" fill="#E4EEFF"/>
+  <rect x="444" y="54" width="104" height="7" rx="3.5" fill="#9FB8DF"/>
+  <rect x="444" y="67" width="66" height="7" rx="3.5" fill="#9FB8DF"/>
+
+  <!-- 用户消息操作行：编辑 + 回退 -->
+  <rect x="492" y="96" width="34" height="30" rx="9" fill="#EAF1FF" stroke="#C3D5F5"/>
+  <g transform="translate(509 111) rotate(-45) translate(-8 -2.2)" fill="#3D5BD9">
+    <rect x="0" y="0" width="9" height="4.4" rx="0.8"/>
+    <path d="M9 0L13.5 2.2 9 4.4V0Z"/>
   </g>
-  <rect x="54" y="168" width="246" height="74" rx="12" fill="#f3f6fa" stroke="#d8dee8"/>
-  <rect x="70" y="186" width="150" height="8" rx="4" fill="#aebbd0"/>
-  <rect x="70" y="202" width="176" height="8" rx="4" fill="#ccd6e4"/>
-  <rect x="70" y="218" width="96" height="8" rx="4" fill="#ccd6e4"/>
-  <g transform="translate(312 174)">
-    <circle cx="22" cy="22" r="22" fill="#eaf2fc" stroke="#c9ddf5"/>
-    <path d="M14 22 h16 M22 14 v16" stroke="#5c7fb0" stroke-width="3.4" stroke-linecap="round"/>
+  <rect x="532" y="96" width="34" height="30" rx="9" fill="#EAF1FF" stroke="#C3D5F5"/>
+  <path d="M543 111a5.6 5.6 0 1 1 1.8 4.1" stroke="#3D5BD9" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M543 107.6v4.2h-4.2" fill="none" stroke="#3D5BD9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 助手回复（编辑中） -->
+  <circle cx="62" cy="148" r="16" fill="url(#dshce-preview-avatar)"/>
+  <circle cx="62" cy="148" r="5.5" fill="#FFFFFF"/>
+  <rect x="90" y="122" width="196" height="6" rx="3" fill="#D6DFEF"/>
+  <rect x="90" y="134" width="128" height="6" rx="3" fill="#D6DFEF"/>
+
+  <rect x="82" y="152" width="340" height="72" rx="12" fill="#F7FAFF" stroke="#4D6BFE" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <rect x="98" y="166" width="250" height="9" rx="4.5" fill="#B7C7DE"/>
+  <rect x="98" y="184" width="186" height="9" rx="4.5" fill="#B7C7DE"/>
+  <rect x="98" y="202" width="120" height="9" rx="4.5" fill="#B7C7DE"/>
+
+  <!-- 编辑铅笔 -->
+  <g transform="translate(380 218) rotate(-45)">
+    <rect x="0" y="-7" width="30" height="14" rx="2.5" fill="#4D6BFE"/>
+    <path d="M30 -7L44 0 30 7V-7Z" fill="#4D6BFE"/>
+    <rect x="0" y="-7" width="6.5" height="14" rx="2.5" fill="#BFD4FF"/>
+    <path d="M10-7v14" stroke="#BFD4FF" stroke-width="2.4"/>
   </g>
-  <path d="M452 210 a 44 44 0 1 1 -10 -44" fill="none" stroke="#247bbf" stroke-width="7" stroke-linecap="round"/>
-  <path d="M452 210 L468 190 L470 208 Z" fill="#247bbf"/>
+
+  <!-- 被撤回的幽灵行 + 回退弧箭头 -->
+  <rect x="90" y="238" width="350" height="26" rx="8" fill="#F1F5FE" stroke="#C9D8F2" stroke-dasharray="4 4"/>
+  <rect x="104" y="247" width="150" height="7" rx="3.5" fill="#C8D6EB"/>
+  <rect x="264" y="247" width="60" height="7" rx="3.5" fill="#C8D6EB"/>
+
+  <path d="M486 248.9A38 38 0 0 1 524 183.1" stroke="#4D6BFE" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M531.8 187.6L521 188.3 527 177.9Z" fill="#4D6BFE"/>
 </svg>

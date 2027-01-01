@@ -15,6 +15,18 @@ Edit messages and reasoning in place, and rewind a conversation to an earlier us
 
 > **v1 未启用**：工作区文件还原（「回退对话和文件」选项置灰，提示「文件还原暂不可用（尚未记录检查点）」）。file 类附件不回填，图片会回填。
 
+## 截图
+
+真实使用示例（在 DSH 对话里就地编辑「测试」的思考与回复，然后继续对话）：
+
+![就地编辑回复：把「测试」的回复改成正式语气](assets/screenshots/01-edit-reply.png)
+
+![编辑思考与回复：把回复改成「喵」语气](assets/screenshots/02-edit-tone.png)
+
+![编辑后继续对话：模型沿用编辑后的内容](assets/screenshots/03-continue-after-edit.png)
+
+> 截图由仓库根目录的 `screenshots.json` 声明，供插件市场详情页展示。
+
 ## 安装
 
 **命令行（npm 源）**：

@@ -1,10 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#247bbf"/>
-  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
-    <line x1="19" y1="45" x2="39" y2="25" stroke-width="6.5"/>
-    <path d="M39 25 L47.5 16.5 L44.5 23 L47.5 25.5 Z" fill="#ffffff" stroke="none"/>
-    <path d="M14.5 18.5 A 17 17 0 1 1 18.5 49.5" stroke-width="4.5"/>
-    <path d="M14.5 18.5 L10.5 14 L12.5 21.5 Z" fill="#ffffff" stroke="none"/>
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dshce-bubble" x1="18" y1="5" x2="18" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5E8BFF"/>
+      <stop offset="1" stop-color="#2F4ED8"/>
+    </linearGradient>
+  </defs>
+  <path d="M10.6 5.5h14.8a5 5 0 0 1 5 5v8.6a5 5 0 0 1-5 5h-7.6l-7.2 5.6v-5.6h-.5a5 5 0 0 1-5-5v-8.6a5 5 0 0 1 5-5Z" fill="url(#dshce-bubble)"/>
+  <g transform="translate(13.6 24.4) rotate(-45)">
+    <rect x="0" y="-2.5" width="11.2" height="5" rx="0.8" fill="#ffffff"/>
+    <path d="M11.2 -2.5L16 0 11.2 2.5V-2.5Z" fill="#ffffff"/>
+    <rect x="0" y="-2.5" width="2.3" height="5" rx="0.8" fill="#BFD4FF"/>
+    <path d="M3.2-2.5v5" stroke="#BFD4FF" stroke-width="1.1"/>
   </g>
-  <rect x="13" y="42" width="9" height="5.5" rx="2" transform="rotate(45 17.5 44.75)" fill="#9cc3ec"/>
 </svg>
