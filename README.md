@@ -17,8 +17,6 @@ Edit messages and reasoning in place, and rewind a conversation to an earlier us
 
 ## 截图
 
-真实使用示例（在 DSH 对话里就地编辑「测试」的思考与回复，然后继续对话）：
-
 ![就地编辑回复：把「测试」的回复改成正式语气](assets/screenshots/01-edit-reply.png)
 
 *编辑回复：把「测试」的回复改成正式语气*
