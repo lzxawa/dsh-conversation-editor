@@ -87,11 +87,11 @@ const CANDIDATE_PREVIEW_CHARS = 80
 const DEFAULT_CANDIDATE_LIMIT = 100
 
 function isHumanUserMessageEvent(event) {
-  return event.type === 'user/message' && event.data.source.kind === 'user'
+  return event.type === 'user/message' && event.data?.source?.kind === 'user'
 }
 
 function messageText(message) {
-  return message.content
+  return (message?.content ?? [])
     .map((block) => (block.type === 'text' && typeof block.text === 'string' ? block.text : ''))
     .join('')
 }
@@ -177,14 +177,15 @@ function isSubagentSession(session) {
 // ---------------------------------------------------------------------------
 function editableFacts(event) {
   if (event.type === 'user/message') {
-    const text = event.data.content
+    const content = event.data.content ?? []
+    const text = content
       .map((block) => (block.type === 'text' && typeof block.text === 'string' ? block.text : ''))
       .join('')
-    const attachments = event.data.content.filter((block) => block.type !== 'text')
+    const attachments = content.filter((block) => block.type !== 'text')
     return { kind: 'user', text, reasoning: '', attachments: attachments.length, messageId: event.data.id }
   }
   if (event.type === 'assistant/message') {
-    const content = event.data.message.content
+    const content = event.data.message.content ?? []
     let text = content
       .filter((block) => block.type === 'text')
       .map((block) => (typeof block.text === 'string' ? block.text : ''))
@@ -302,8 +303,8 @@ function findSessionArtifact(sessionId) {
   return undefined
 }
 
-function readArtifactRows(file) {
-  const text = decompressFrames(readFileSync(file)).toString('utf8')
+function parseArtifactRows(bytes) {
+  const text = decompressFrames(bytes).toString('utf8')
   return text.split('\n').filter(Boolean).map((line) => JSON.parse(line))
 }
 
@@ -393,14 +394,16 @@ export class ConversationEditorEngine {
   async preview(session, seq) {
     try {
       const events = await session.readEvents()
-      const plan = planRewind(events, session.surface.nodes, seq)
+      planRewind(events, session.surface.nodes, seq)
+      const target = events.find((event) => event.seq === seq)
+      const targetData = target?.data ?? { content: [] }
       return {
         ok: true,
         value: {
           headSeq: session.seq - 1,
           withdraw: {
-            text: messageText(events[seq].data),
-            attachments: events[seq].data.content.filter((block) => block.type !== 'text'),
+            text: messageText(targetData),
+            attachments: (targetData.content ?? []).filter((block) => block.type !== 'text'),
           },
           files: { available: false, reason: 'no-checkpoint' },
         },
@@ -788,17 +791,17 @@ export class ConversationEditorEngine {
       if (file === undefined) {
         throw new EngineFailure('unsupported', 'the session log artifact is unavailable; in-place edits are disabled')
       }
-      const rows = readArtifactRows(file)
+      const before = readFileSync(file)
+      const rows = parseArtifactRows(before)
       if (!Array.isArray(rows) || rows.length === 0 || rows[0]?.type !== 'session') {
         throw new EngineFailure('unsupported', 'the session log artifact has an unexpected shape; in-place edits are disabled')
       }
-      const before = readFileSync(file)
       const result = mutate(rows)
       if (result.seqs.length === 0) return { synced: 0, generations: [] }
 
       try {
         atomicWriteBytes(file, encodeArtifactRows(rows))
-        if (!result.verify(readArtifactRows(file))) {
+        if (!result.verify(parseArtifactRows(readFileSync(file)))) {
           throw new Error('rewrite verification failed')
         }
       } catch (error) {

@@ -15,7 +15,6 @@ window.__ModuleLoader__.load({
 
     const NS = 'dsh-conversation-editor'
     const SOURCE_KIND = 'dsh-conversation-editor'
-    const HEALTH_PATH = '/api/dsh-conversation-editor/v1/health'
     const PREVIEW_PATH = '/api/dsh-conversation-editor/v1/preview'
     const COMMIT_PATH = '/api/dsh-conversation-editor/v1/commit'
     const EDIT_PREVIEW_PATH = '/api/dsh-conversation-editor/v1/edit-preview'
@@ -43,8 +42,11 @@ window.__ModuleLoader__.load({
       'edit.reasoning': '思考内容',
       'edit.reply': '回复内容',
       'edit.save': '保存',
+      'edit.saving': '保存中…',
       'edit.cancel': '取消',
       'edit.note': '仅修改这一条，其他消息不受影响',
+      'edit.dragHint': '拖动标题栏移动 · 拖右下角调整大小',
+      'edit.resizeAria': '调整编辑框大小',
       'notice.rewound': '已回退，目标消息已填回输入框',
       'notice.rewoundPlain': '已回退',
       'notice.edited': '已编辑',
@@ -91,8 +93,11 @@ window.__ModuleLoader__.load({
       'edit.reasoning': 'Reasoning',
       'edit.reply': 'Reply',
       'edit.save': 'Save',
+      'edit.saving': 'Saving…',
       'edit.cancel': 'Cancel',
       'edit.note': 'Only this record changes; every other message stays untouched',
+      'edit.dragHint': 'Drag the title bar to move · drag the corner to resize',
+      'edit.resizeAria': 'Resize the edit box',
       'notice.rewound': 'Rewound; the target message refilled the composer',
       'notice.rewoundPlain': 'Rewound',
       'notice.edited': 'Edited',
@@ -241,6 +246,57 @@ window.__ModuleLoader__.load({
 .dshce-field { display: block; width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--dsw-alias-border-l1, transparent); border-radius: var(--dsw-radius-sm, 8px); background: var(--dsw-alias-bg-layer-2, transparent); color: var(--dsw-alias-label-primary); font: inherit; resize: vertical; }
 .dshce-field:focus { outline: 2px solid var(--dsw-alias-primary, #247bbf); outline-offset: -2px; }
 .dshce-field-label { display: block; margin: 0 0 4px; color: var(--dsw-alias-label-secondary); font-size: 11px; line-height: 16px; }
+.dshce-button:disabled { opacity: 0.55; cursor: not-allowed; }
+.dshce-dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  width: 520px;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+}
+.dshce-dialog-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 16px 6px;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+.dshce-dialog-head .dshce-dialog-title { margin: 0; flex: 0 1 auto; }
+.dshce-dialog-hint { margin: 0; color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; }
+.dshce-dialog-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0 16px; overflow-y: auto; }
+.dshce-field-group { flex: 1 1 0; min-height: 68px; display: flex; flex-direction: column; margin: 0 0 8px; }
+.dshce-field-group .dshce-field-label { flex: 0 0 auto; }
+.dshce-field-group .dshce-field { flex: 1 1 auto; min-height: 48px; margin: 0; resize: none; }
+.dshce-dialog .dshce-actions-row { flex: 0 0 auto; padding: 8px 16px 14px; margin-top: 0; }
+.dshce-resize-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  touch-action: none;
+  border-radius: 0 0 var(--dsw-radius-lg) 0;
+}
+.dshce-resize-handle::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--dsw-alias-label-tertiary);
+  border-bottom: 2px solid var(--dsw-alias-label-tertiary);
+  border-radius: 0 0 3px 0;
+  opacity: 0.75;
+}
+.dshce-dialog-dragging, .dshce-dialog-dragging * { user-select: none !important; }
 .dshce-toast {
   position: fixed;
   left: 50%;
@@ -445,11 +501,60 @@ window.__ModuleLoader__.load({
     }
 
     // ------------------------------------------------------------------ edit dialog
+    // The edit dialog is free-floating: drag its title bar to move, drag the
+    // bottom-right grip to resize. The last rectangle is remembered in
+    // localStorage and always clamped into the viewport.
+    const DIALOG_RECT_KEY = 'dshce.dialog.rect.v1'
+    const DIALOG_MARGIN = 8
+    const DIALOG_MIN_WIDTH = 300
+    const DIALOG_MIN_HEIGHT = 280
+    const DIALOG_DEFAULT_WIDTH = 520
+    const DIALOG_DEFAULT_HEIGHT = 460
+
+    function clampDialogValue(value, min, max) {
+      return Math.min(Math.max(value, min), Math.max(min, max))
+    }
+    function fitDialogRect(rect, viewport) {
+      const maxWidth = Math.max(160, viewport.width - DIALOG_MARGIN * 2)
+      const maxHeight = Math.max(120, viewport.height - DIALOG_MARGIN * 2)
+      const width = clampDialogValue(rect.width, Math.min(DIALOG_MIN_WIDTH, maxWidth), maxWidth)
+      const height = clampDialogValue(rect.height, Math.min(DIALOG_MIN_HEIGHT, maxHeight), maxHeight)
+      const left = clampDialogValue(rect.left, DIALOG_MARGIN, viewport.width - width - DIALOG_MARGIN)
+      const top = clampDialogValue(rect.top, DIALOG_MARGIN, viewport.height - height - DIALOG_MARGIN)
+      return { left: Math.round(left), top: Math.round(top), width: Math.round(width), height: Math.round(height) }
+    }
+    function defaultDialogRect(viewport) {
+      const width = Math.min(DIALOG_DEFAULT_WIDTH, Math.max(240, viewport.width - DIALOG_MARGIN * 2))
+      const height = Math.min(DIALOG_DEFAULT_HEIGHT, Math.max(200, viewport.height - DIALOG_MARGIN * 2))
+      return fitDialogRect({
+        left: (viewport.width - width) / 2,
+        top: Math.max(DIALOG_MARGIN, (viewport.height - height) / 2),
+        width,
+        height,
+      }, viewport)
+    }
+    function loadDialogRect() {
+      try {
+        const parsed = JSON.parse(window.localStorage.getItem(DIALOG_RECT_KEY) ?? 'null')
+        if (parsed === null || typeof parsed !== 'object') return undefined
+        const { left, top, width, height } = parsed
+        if (![left, top, width, height].every((value) => typeof value === 'number' && Number.isFinite(value))) return undefined
+        return { left, top, width, height }
+      } catch {
+        return undefined
+      }
+    }
+    function saveDialogRect(rect) {
+      try { window.localStorage.setItem(DIALOG_RECT_KEY, JSON.stringify(rect)) } catch { /* ignore */ }
+    }
     let dialogState = null
     function closeDialog() {
       if (dialogState === null) return
       document.removeEventListener('mousedown', dialogState.onDocDown, true)
       document.removeEventListener('keydown', dialogState.onKeyDown, true)
+      dialogState.onWindowResize?.()
+      dialogState.onClose?.()
+      document.body.classList.remove('dshce-dialog-dragging')
       dialogState.el.remove()
       dialogState = null
     }
@@ -458,40 +563,46 @@ window.__ModuleLoader__.load({
       const el = document.createElement('div')
       el.className = 'dshce-dialog'
       el.setAttribute('role', 'dialog')
+      el.setAttribute('aria-modal', 'true')
       el.setAttribute('aria-label', kind === 'assistant' ? t('edit.assistantTitle') : t('edit.title'))
 
+      // Title bar: the drag handle.
+      const head = document.createElement('div')
+      head.className = 'dshce-dialog-head'
       const title = document.createElement('p')
       title.className = 'dshce-dialog-title'
       title.textContent = kind === 'assistant' ? t('edit.assistantTitle') : t('edit.title')
-      el.appendChild(title)
+      const dragHint = document.createElement('p')
+      dragHint.className = 'dshce-dialog-hint'
+      dragHint.textContent = t('edit.dragHint')
+      head.append(title, dragHint)
+      el.appendChild(head)
 
+      const body = document.createElement('div')
+      body.className = 'dshce-dialog-body'
       const note = document.createElement('p')
       note.className = 'dshce-note'
       note.textContent = t('edit.note')
-      el.appendChild(note)
+      body.appendChild(note)
 
-      let reasoningField
-      if (kind === 'assistant') {
-        const reasoningLabel = document.createElement('label')
-        reasoningLabel.className = 'dshce-field-label'
-        reasoningLabel.textContent = t('edit.reasoning')
-        reasoningField = document.createElement('textarea')
-        reasoningField.className = 'dshce-field'
-        reasoningField.rows = 5
-        reasoningField.value = reasoning
-        el.appendChild(reasoningLabel)
-        el.appendChild(reasoningField)
+      const makeField = (labelText, value) => {
+        const group = document.createElement('div')
+        group.className = 'dshce-field-group'
+        const label = document.createElement('label')
+        label.className = 'dshce-field-label'
+        label.textContent = labelText
+        const field = document.createElement('textarea')
+        field.className = 'dshce-field'
+        field.value = value
+        group.append(label, field)
+        body.appendChild(group)
+        return field
       }
 
-      const textLabel = document.createElement('label')
-      textLabel.className = 'dshce-field-label'
-      textLabel.textContent = kind === 'assistant' ? t('edit.reply') : t('edit.message')
-      const textField = document.createElement('textarea')
-      textField.className = 'dshce-field'
-      textField.rows = 6
-      textField.value = text
-      el.appendChild(textLabel)
-      el.appendChild(textField)
+      let reasoningField
+      if (kind === 'assistant') reasoningField = makeField(t('edit.reasoning'), reasoning)
+      const textField = makeField(kind === 'assistant' ? t('edit.reply') : t('edit.message'), text)
+      el.appendChild(body)
 
       const actions = document.createElement('div')
       actions.className = 'dshce-actions-row'
@@ -506,31 +617,138 @@ window.__ModuleLoader__.load({
       actions.append(cancel, save)
       el.appendChild(actions)
 
+      const grip = document.createElement('div')
+      grip.className = 'dshce-resize-handle'
+      grip.setAttribute('aria-hidden', 'true')
+      grip.title = t('edit.resizeAria')
+      el.appendChild(grip)
+
       document.body.appendChild(el)
-      const rect = { left: (window.innerWidth - 320) / 2, top: Math.max(24, window.innerHeight / 2 - 220) }
-      el.style.left = `${Math.round(rect.left)}px`
-      el.style.top = `${Math.round(rect.top)}px`
+
+      const viewport = () => ({ width: window.innerWidth, height: window.innerHeight })
+      let rect = fitDialogRect(loadDialogRect() ?? defaultDialogRect(viewport()), viewport())
+      const applyRect = () => {
+        el.style.left = `${rect.left}px`
+        el.style.top = `${rect.top}px`
+        el.style.width = `${rect.width}px`
+        el.style.height = `${rect.height}px`
+      }
+      applyRect()
+      const onWindowResize = () => { rect = fitDialogRect(rect, viewport()); applyRect() }
+      window.addEventListener('resize', onWindowResize)
+
+      // Drag (title bar) and resize (bottom-right grip) share one pointer
+      // session. Move/up listeners live on the window for the session so the
+      // gesture keeps tracking even when the pointer leaves the small grip.
+      let drag = null
+      const stopDragListeners = () => {
+        window.removeEventListener('pointermove', onPointerMove, true)
+        window.removeEventListener('pointerup', endPointerDrag, true)
+        window.removeEventListener('pointercancel', endPointerDrag, true)
+        document.body.classList.remove('dshce-dialog-dragging')
+      }
+      const beginPointerDrag = (event, mode) => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        drag = { mode, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, rect: { ...rect } }
+        window.addEventListener('pointermove', onPointerMove, true)
+        window.addEventListener('pointerup', endPointerDrag, true)
+        window.addEventListener('pointercancel', endPointerDrag, true)
+        document.body.classList.add('dshce-dialog-dragging')
+      }
+      const onPointerMove = (event) => {
+        if (drag === null || event.pointerId !== drag.pointerId) return
+        const dx = event.clientX - drag.startX
+        const dy = event.clientY - drag.startY
+        const next = drag.mode === 'move'
+          ? { ...rect, left: drag.rect.left + dx, top: drag.rect.top + dy }
+          : { ...rect, width: drag.rect.width + dx, height: drag.rect.height + dy }
+        rect = fitDialogRect(next, viewport())
+        applyRect()
+      }
+      const endPointerDrag = (event) => {
+        if (drag === null || event.pointerId !== drag.pointerId) return
+        drag = null
+        stopDragListeners()
+        saveDialogRect(rect)
+      }
+      const onHeadPointerDown = (event) => beginPointerDrag(event, 'move')
+      const onGripPointerDown = (event) => beginPointerDrag(event, 'resize')
+      const onHeadDblClick = () => {
+        try { window.localStorage.removeItem(DIALOG_RECT_KEY) } catch { /* ignore */ }
+        rect = defaultDialogRect(viewport())
+        applyRect()
+      }
+      head.addEventListener('pointerdown', onHeadPointerDown)
+      head.addEventListener('dblclick', onHeadDblClick)
+      grip.addEventListener('pointerdown', onGripPointerDown)
+
+      // Saving keeps the dialog open until the host acknowledges the commit,
+      // so a failed save never discards the user's draft.
+      let saving = false
+      const setBusy = (busy) => {
+        saving = busy
+        save.disabled = busy
+        cancel.disabled = busy
+        save.textContent = busy ? t('edit.saving') : t('edit.save')
+      }
+      const submit = async () => {
+        if (saving) return
+        const nextText = textField.value
+        const nextReasoning = reasoningField === undefined ? '' : reasoningField.value
+        setBusy(true)
+        let ok = false
+        try {
+          ok = (await onSave({ text: nextText, reasoning: nextReasoning })) === true
+        } catch (error) {
+          console.error('[dsh-conversation-editor] save failed', error)
+        }
+        if (ok) {
+          closeDialog()
+          return
+        }
+        if (dialogState?.el === el) setBusy(false)
+      }
 
       const onDocDown = (event) => {
-        if (el.contains(event.target)) return
+        if (el.contains(event.target) || saving) return
         closeDialog()
       }
       const onKeyDown = (event) => {
         if (event.key === 'Escape') {
+          if (saving) return
           event.stopPropagation()
           closeDialog()
         }
       }
+      const onDialogKeyDown = (event) => {
+        if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault()
+          void submit()
+          return
+        }
+        if (event.key === 'Tab') {
+          const focusables = [...el.querySelectorAll('button:not(:disabled), textarea')]
+          if (focusables.length === 0) return
+          const first = focusables[0]
+          const last = focusables[focusables.length - 1]
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+        }
+      }
+
       cancel.addEventListener('click', () => { closeDialog() })
-      save.addEventListener('click', () => {
-        const nextText = textField.value
-        const nextReasoning = reasoningField === undefined ? '' : reasoningField.value
-        closeDialog()
-        onSave({ text: nextText, reasoning: nextReasoning })
-      })
+      save.addEventListener('click', () => { void submit() })
+      el.addEventListener('keydown', onDialogKeyDown)
       document.addEventListener('mousedown', onDocDown, true)
       document.addEventListener('keydown', onKeyDown, true)
-      dialogState = { el, onDocDown, onKeyDown }
+      dialogState = {
+        el,
+        onDocDown,
+        onKeyDown,
+        onWindowResize: () => window.removeEventListener('resize', onWindowResize),
+        onClose: stopDragListeners,
+      }
       if (reasoningField !== undefined && reasoning !== '') reasoningField.focus()
       else textField.focus()
     }
@@ -682,7 +900,7 @@ window.__ModuleLoader__.load({
           })
           if (commit.kind !== 'success') {
             failureToast(t, commit)
-            return
+            return false
           }
           const value = commit.value
           if (value?.mode === 'rewrite' && Number.isInteger(value.seq)) {
@@ -702,6 +920,7 @@ window.__ModuleLoader__.load({
           } else {
             toast(t, 'notice.edited')
           }
+          return true
         },
       })
     }
@@ -1045,10 +1264,10 @@ window.__ModuleLoader__.load({
       }
       apply(input) {
         for (const node of input.upserts) this.index.set(node.key, node)
-        const next = this.computeSignature()
+        const derived = this.scan([...this.index.values()])
+        const next = this.signatureOf(derived.cuts, derived.edits, derived.local, derived.latestEditSeq)
         if (next !== this.signature) {
-          this.signature = next
-          this.rebuild([...this.index.values()])
+          this.adopt(derived, next)
           const nodes = [...this.index.values()].map((node) => this.transform(node))
           this.appendLocalNodes(nodes)
           return this.inner.replace({ nodes, timeline: input.timeline, changedTurns: input.changedTurns })
@@ -1099,6 +1318,8 @@ window.__ModuleLoader__.load({
         const latestEditSeq = new Map()
         const byTurn = new Map()
         const turnProcess = new Map()
+        const originals = new Map()
+        const assistantSteps = new Map()
         for (const node of nodes) {
           const data = node.data
           if (data?.dshceRewind !== undefined) {
@@ -1122,22 +1343,27 @@ window.__ModuleLoader__.load({
             byTurn.set(turn, members)
             if (node.kind === 'turn-process') turnProcess.set(turn, node.key)
           }
+          // Index original rows once instead of a linear find per edited seq /
+          // local edit below.
+          if ((node.kind === 'user' || node.kind === 'steering' || node.kind === 'assistant-step')
+            && !(data?.source?.dshce?.op === 'edit')
+            && data?.dshceEdit !== true
+            && !originals.has(node.anchorSeq)) {
+            originals.set(node.anchorSeq, node.key)
+          }
+          if (node.kind === 'assistant-step') {
+            const stepKey = `${node.anchorSeq}:${data?.turn}:${data?.step}`
+            if (!assistantSteps.has(stepKey)) assistantSteps.set(stepKey, node)
+          }
         }
         const edits = new Map()
         for (const seq of edited) {
-          const original = nodes.find((candidate) => candidate.anchorSeq === seq
-            && (candidate.kind === 'user' || candidate.kind === 'steering' || candidate.kind === 'assistant-step')
-            && !(candidate.data?.source?.dshce?.op === 'edit')
-            && !(candidate.data?.dshceEdit === true))
-          edits.set(seq, original?.key)
+          edits.set(seq, originals.get(seq))
         }
         // Local assistant edits: match against the original assistant-step row.
         const local = new Map()
         for (const [key, entry] of localAssistantEdits) {
-          const original = nodes.find((candidate) => candidate.kind === 'assistant-step'
-            && candidate.anchorSeq === entry.seq
-            && candidate.data?.turn === entry.turn
-            && candidate.data?.step === entry.step)
+          const original = assistantSteps.get(`${entry.seq}:${entry.turn}:${entry.step}`)
           if (original !== undefined) {
             local.set(key, { ...entry, original })
             edits.set(entry.seq, original.key)
@@ -1147,23 +1373,16 @@ window.__ModuleLoader__.load({
       }
       rebuild(nodes) {
         const derived = this.scan(nodes)
-        const { cuts, edits, latestEditSeq, byTurn, turnProcess, local } = derived
-        this.cuts = cuts
-        this.edits = edits
-        this.latestEditSeq = latestEditSeq
-        this.byTurn = byTurn
-        this.turnProcess = turnProcess
-        this.localEdits = local
-        this.signature = this.signatureOf(cuts, edits, local, latestEditSeq)
+        this.adopt(derived, this.signatureOf(derived.cuts, derived.edits, derived.local, derived.latestEditSeq))
       }
-      computeSignature() {
-        const derived = this.scan([...this.index.values()])
-        return this.signatureOf(
-          derived.cuts,
-          derived.edits,
-          derived.local,
-          derived.latestEditSeq,
-        )
+      adopt(derived, signature) {
+        this.cuts = derived.cuts
+        this.edits = derived.edits
+        this.latestEditSeq = derived.latestEditSeq
+        this.byTurn = derived.byTurn
+        this.turnProcess = derived.turnProcess
+        this.localEdits = derived.local
+        this.signature = signature
       }
       signatureOf(cuts, edits, local, latestEditSeq) {
         return `${cuts.map((cut) => `${cut.target}:${cut.marker}`).join(',')}|${[...edits.entries()].map(([seq, key]) => `${seq}->${String(key)}`).join(',')}|${[...local.keys()].join(',')}|${[...latestEditSeq.entries()].map(([seq, own]) => `${seq}@${own}`).join(',')}`
